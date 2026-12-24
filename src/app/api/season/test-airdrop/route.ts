@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     const { testAmount = 1000, testFids = [], userFid, distribute = false, adminPassword } = await request.json();
 
     // Check admin password ONLY if distributing rewards
-    if (distribute && process.env.ADMIN_PASSWORD && adminPassword !== process.env.ADMIN_PASSWORD && adminPassword !== 'FarcasterAdmin2024!') {
+    if (distribute && (!process.env.ADMIN_PASSWORD || adminPassword !== process.env.ADMIN_PASSWORD)) {
       return NextResponse.json({
         success: false,
         error: 'Invalid admin password for distribution'
