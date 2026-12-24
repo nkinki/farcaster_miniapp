@@ -246,7 +246,7 @@ export default function SeasonManagementPage() {
             onChange={(e) => setAdminPassword(e.target.value)}
               onKeyPress={(e) => {
               if (e.key === 'Enter') {
-                if (adminPassword === process.env.NEXT_PUBLIC_ADMIN_PASSWORD || adminPassword === 'FarcasterAdmin2024!') {
+                if (adminPassword === process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
                   setIsAuthenticated(true);
                 } else {
                   setMessage('❌ Invalid password');
@@ -259,7 +259,7 @@ export default function SeasonManagementPage() {
           <div className="flex gap-2">
             <button
               onClick={() => {
-                if (adminPassword === process.env.NEXT_PUBLIC_ADMIN_PASSWORD || adminPassword === 'FarcasterAdmin2024!') {
+                if (adminPassword === process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
                   setIsAuthenticated(true);
                 } else {
                   setMessage('❌ Invalid password');
