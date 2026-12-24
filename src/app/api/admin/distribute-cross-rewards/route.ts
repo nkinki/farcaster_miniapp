@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
         const { adminPassword } = await request.json();
 
         // Check admin password
-        if (adminPassword !== process.env.ADMIN_PASSWORD && adminPassword !== 'FarcasterAdmin2024!') {
+        if (!process.env.ADMIN_PASSWORD || adminPassword !== process.env.ADMIN_PASSWORD) {
             return NextResponse.json({
                 success: false,
                 error: 'Invalid admin password'
