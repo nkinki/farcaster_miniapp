@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 
-const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'FarcasterAdmin2024!';
+const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
 
 export default function AdminLayout({
   children,
