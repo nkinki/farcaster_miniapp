@@ -5,14 +5,14 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest) { if (!process.env.ADMIN_PASSWORD || request.headers.get('x-admin-password') !== process.env.ADMIN_PASSWORD) { return NextResponse.json({ error: 'Unauthorized' }, { status: 401 }); }
   const client = await pool.connect();
   
   try {
     const { 
       name, 
       durationDays = 30, 
-      totalRewards = 10000000, // 10M CHESS default
+      totalRewards = 100000, // 100K CHESS default, low-liquidity restart
       status = 'active' 
     } = await request.json();
     
