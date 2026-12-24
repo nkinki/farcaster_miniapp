@@ -36,7 +36,7 @@ async function performLamboLotteryDraw() {
     console.log(`[3/8] Fetching all tickets for round ID #${round.id}...`);
     const ticketsResult = await client.query(`
       SELECT * FROM lottery_tickets 
-      WHERE round_id = $1
+      WHERE draw_id = $1
     `, [round.id]);
 
     const totalTicketsSold = ticketsResult.rows.length;
@@ -51,7 +51,7 @@ async function performLamboLotteryDraw() {
     console.log('[5/8] Finding winners...');
     const winnersResult = await client.query(`
       SELECT * FROM lottery_tickets 
-      WHERE round_id = $1 AND number = $2
+      WHERE draw_id = $1 AND number = $2
     `, [round.id, winningNumber]);
 
     const winners = winnersResult.rows;
@@ -168,7 +168,7 @@ async function performLamboLotteryDraw() {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest) { if (!process.env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) { return NextResponse.json({ error: 'Unauthorized' }, { status: 401 }); }
   try {
     console.log('🏁 Lambo Lottery Cron Job Started');
 
