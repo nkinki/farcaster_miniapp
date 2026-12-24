@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
 
     // Admin password verification (only for real distributions)
     if (!dryRun && !testMode) {
-      const validPassword = process.env.ADMIN_PASSWORD || 'FarcasterAdmin2024!';
+      const validPassword = process.env.ADMIN_PASSWORD;
       if (adminPassword !== validPassword) {
         console.log('❌ Invalid admin password attempt');
         return NextResponse.json({
