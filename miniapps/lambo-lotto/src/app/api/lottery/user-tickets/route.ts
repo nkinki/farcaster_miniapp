@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
           lt.draw_id as round_id,
           lt.player_fid as fid,
           lt.number as ticket_number,
-          20000 as purchase_price,
+          100000 as purchase_price,
           lt.created_at as purchased_at
         FROM lottery_tickets lt
         JOIN lottery_draws ld ON lt.draw_id = ld.id
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
           round_id: 1,
           fid: parseInt(request.nextUrl.searchParams.get('fid') || '12345'),
           ticket_number: 7,
-          purchase_price: 20000,
+          purchase_price: 100000,
           purchased_at: new Date().toISOString()
         },
         {
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
           round_id: 1,
           fid: parseInt(request.nextUrl.searchParams.get('fid') || '12345'),
           ticket_number: 13,
-          purchase_price: 20000,
+          purchase_price: 100000,
           purchased_at: new Date().toISOString()
         }
       ];
