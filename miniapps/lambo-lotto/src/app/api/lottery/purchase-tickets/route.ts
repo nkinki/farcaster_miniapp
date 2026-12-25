@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
         message: `Successfully purchased ${finalTicketNumbers.length} tickets`,
         tickets: insertedTickets,
         round_id: round.id,
-        total_cost: finalTicketNumbers.length * 20000 // 20,000 CHESS per ticket
+        total_cost: finalTicketNumbers.length * 100000 // 100,000 CHESS per ticket
       });
     } catch (error) {
       await client.query('ROLLBACK');
@@ -197,7 +197,7 @@ export async function POST(request: NextRequest) {
         message: `Successfully purchased ${finalTicketNumbers.length} tickets (MOCK)`,
         tickets: mockTickets,
         round_id: 1,
-        total_cost: finalTicketNumbers.length * 20000
+        total_cost: finalTicketNumbers.length * 100000
       });
     }
     
