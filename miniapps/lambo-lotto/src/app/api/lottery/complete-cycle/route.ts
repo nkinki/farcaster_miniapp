@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
       
       if (ticketsResult.rows.length > 0) {
         // 70% of ticket sales go to next round's jackpot
-        const ticketRevenue = ticketsResult.rows.length * 20000; // 20,000 CHESS per ticket
+        const ticketRevenue = ticketsResult.rows.length * 100000; // 100,000 CHESS per ticket
         const carryOverAmount = Math.floor(ticketRevenue * 0.7);
         const treasuryAmount = Math.floor(ticketRevenue * 0.3);
         newJackpot = 1000000 + carryOverAmount;
