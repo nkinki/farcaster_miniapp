@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
         message: `Successfully purchased ${finalTicketNumbers.length} tickets (MOCK)`,
         tickets: mockTickets,
         round_id: 1,
-        total_cost: finalTicketNumbers.length * 20000
+        total_cost: finalTicketNumbers.length * 100000
       });
     }
 
