@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { FiX, FiDollarSign, FiClock, FiUsers, FiTrendingUp, FiZap, FiGift } from "react-icons/fi";
-import { useAccount, useWaitForTransactionReceipt, useReadContract, useWriteContract } from 'wagmi';
+import { useAccount, useWaitForTransactionReceipt, useReadContract, useWriteContract, useSwitchChain } from 'wagmi';
 import { type Hash } from 'viem';
 import { LOTTO_PAYMENT_ROUTER_ADDRESS, LOTTO_PAYMENT_ROUTER_ABI, TICKET_PRICE } from '../abis/LottoPaymentRouter';
 import { CHESS_TOKEN_ADDRESS, CHESS_TOKEN_ABI } from '../abis/chessToken';
@@ -31,7 +31,7 @@ export default function LamboLottery({ isOpen, onClose, userFid, onPurchaseSucce
   const { address, isConnected, chainId } = useAccount();
 
   // Pontosan mint a PaymentForm.tsx-ben, csak a useWriteContract-ot használjuk
-  const { writeContractAsync, isPending } = useWriteContract();
+  const { writeContractAsync, isPending } = useWriteContract(); const { switchChainAsync } = useSwitchChain(); /* wagmi chainId can be stale/default in a miniapp host already on Base: never hard-block on it (false switch-to-Base error after selecting numbers); request the switch and let explicit chainId: 8453 on writes enforce Base. */ const ensureBaseChain = useCallback(async () => { if (chainId === 8453) return; try { await switchChainAsync({ chainId: 8453 }); } catch { /* host already on Base, switch unsupported, or rejected */ } }, [chainId, switchChainAsync]);
 
   // --- Állapotok ---
   const [currentRound, setCurrentRound] = useState<LotteryRound | null>(null);
@@ -57,15 +57,15 @@ export default function LamboLottery({ isOpen, onClose, userFid, onPurchaseSucce
   const [purchaseTxHash, setPurchaseTxHash] = useState<Hash | undefined>();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { isLoading: isApproveConfirming, isSuccess: isApproved } = useWaitForTransactionReceipt({ hash: approveTxHash });
-  const { isLoading: isPurchaseConfirming, isSuccess: isPurchased } = useWaitForTransactionReceipt({ hash: purchaseTxHash });
+  const { isLoading: isApproveConfirming, isSuccess: isApproved } = useWaitForTransactionReceipt({ hash: approveTxHash, chainId: 8453 });
+  const { isLoading: isPurchaseConfirming, isSuccess: isPurchased } = useWaitForTransactionReceipt({ hash: purchaseTxHash, chainId: 8453 });
 
   const totalCost = TICKET_PRICE * BigInt(selectedNumbers.length);
 
   const { data: allowance, refetch: refetchAllowance } = useReadContract({
     address: CHESS_TOKEN_ADDRESS,
     abi: CHESS_TOKEN_ABI,
-    functionName: 'allowance',
+    functionName: 'allowance', chainId: 8453,
     args: address ? [address, LOTTO_PAYMENT_ROUTER_ADDRESS] : undefined,
     query: { enabled: !!address }
   });
@@ -201,7 +201,7 @@ export default function LamboLottery({ isOpen, onClose, userFid, onPurchaseSucce
     setStep(PurchaseStep.Approving);
 
     // Check if user is on the correct network (Base)
-    if (chainId && chainId !== 8453) {
+    if (chainId && chainId !== 8453 && !(await ensureBaseChain().then(() => true))) {
       setErrorMessage("Please switch to Base network to purchase tickets.");
       setStep(PurchaseStep.Idle);
       return;
@@ -221,7 +221,7 @@ export default function LamboLottery({ isOpen, onClose, userFid, onPurchaseSucce
       const hash = await writeContractAsync({
         address: CHESS_TOKEN_ADDRESS,
         abi: CHESS_TOKEN_ABI,
-        functionName: 'approve',
+        functionName: 'approve', chainId: 8453,
         args: [LOTTO_PAYMENT_ROUTER_ADDRESS, totalCost],
       });
       setApproveTxHash(hash);
@@ -237,7 +237,7 @@ export default function LamboLottery({ isOpen, onClose, userFid, onPurchaseSucce
     setErrorMessage(null);
     setStep(PurchaseStep.Purchasing);
     try {
-      const takenRes = await fetch(`/api/lottery/taken-numbers?round_id=${currentRound!.id}`);
+      await ensureBaseChain(); const takenRes = await fetch(`/api/lottery/taken-numbers?round_id=${currentRound!.id}`);
       if (!takenRes.ok) throw new Error("Could not verify ticket availability.");
       const takenData = await takenRes.json();
       const currentTakenNumbers: number[] = takenData.takenNumbers || [];
@@ -257,7 +257,7 @@ export default function LamboLottery({ isOpen, onClose, userFid, onPurchaseSucce
         const hash = await writeContractAsync({
           address: LOTTO_PAYMENT_ROUTER_ADDRESS,
           abi: LOTTO_PAYMENT_ROUTER_ABI,
-          functionName: 'buyTicket',
+          functionName: 'buyTicket', chainId: 8453,
           args: [BigInt(mappedNumber)],
         });
 
