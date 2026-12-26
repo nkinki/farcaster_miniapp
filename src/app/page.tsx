@@ -574,7 +574,7 @@ export default function Home() {
                       {connectors.map((connector) => (
                         <button
                           key={connector.id}
-                          onClick={() => connect({ connector })}
+                          onClick={() => connect({ connector, chainId: 8453 })}
                           className="px-3 py-1 text-[9px] font-bold bg-purple-600/20 hover:bg-purple-600/40 text-purple-100 rounded-lg border border-purple-500/20 transition-all active:scale-95"
                         >
                           {connector.name.replace('Extension', '').replace('Wallet', '')}
