@@ -7,7 +7,7 @@ export async function GET() {
 
     try {
       const result = await client.query(`
-        SELECT * FROM lottery_stats WHERE id = 1
+        SELECT s.*, COALESCE((SELECT COUNT(*) FROM lottery_tickets), 0) AS computed_total_tickets, COALESCE((SELECT COALESCE(d.jackpot, 0) + COALESCE((SELECT SUM(t.purchase_price) FROM lottery_tickets t WHERE t.draw_id = d.id), 0) * 0.7 FROM lottery_draws d WHERE d.status = 'active' ORDER BY d.id DESC LIMIT 1), 0) AS computed_jackpot FROM lottery_stats s WHERE s.id = 1
       `);
 
       if (result.rows.length === 0) {
@@ -38,9 +38,9 @@ export async function GET() {
         success: true,
         stats: {
           total_rounds: result.rows[0].last_draw_number || 0,
-          total_tickets_sold: result.rows[0].total_tickets || 0,
+          total_tickets_sold: parseInt(result.rows[0].computed_total_tickets) || 0,
           total_prize_distributed: 0,
-          treasury_balance: result.rows[0].total_jackpot || 1000000
+          treasury_balance: parseFloat(result.rows[0].computed_jackpot) || 0, jackpot: parseFloat(result.rows[0].computed_jackpot) || 0
         }
       });
     } finally {
