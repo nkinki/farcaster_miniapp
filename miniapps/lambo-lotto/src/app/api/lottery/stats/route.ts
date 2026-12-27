@@ -7,7 +7,7 @@ export async function GET() {
 
     try {
       const result = await client.query(`
-        SELECT s.*, COALESCE((SELECT COUNT(*) FROM lottery_tickets), 0) AS computed_total_tickets, COALESCE((SELECT COALESCE(d.jackpot, 0) + COALESCE((SELECT SUM(t.purchase_price) FROM lottery_tickets t WHERE t.draw_id = d.id), 0) * 0.7 FROM lottery_draws d WHERE d.status = 'active' ORDER BY d.id DESC LIMIT 1), 0) AS computed_jackpot FROM lottery_stats s WHERE s.id = 1
+        SELECT s.*, COALESCE((SELECT COUNT(*) FROM lottery_tickets), 0) AS computed_total_tickets, COALESCE((SELECT COALESCE(d.jackpot, 0) + COALESCE((SELECT SUM(t.purchase_price) FROM lottery_tickets t WHERE t.draw_id = d.id), 0) * 0.7 FROM lottery_draws d WHERE d.status = 'active' ORDER BY d.id DESC LIMIT 1), 0) AS computed_jackpot FROM lottery_stats s ORDER BY s.id LIMIT 1
       `);
 
       if (result.rows.length === 0) {
