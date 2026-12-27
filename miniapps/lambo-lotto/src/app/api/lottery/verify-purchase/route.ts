@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await client.query('COMMIT');
+    await client.query(`UPDATE lottery_draws SET total_tickets = COALESCE(total_tickets, 0) + $2 WHERE id = $1`, [round_id, ticket_numbers.length]); await client.query(`UPDATE lottery_stats SET total_tickets = COALESCE(total_tickets, 0) + $1, total_jackpot = (SELECT COALESCE(jackpot, 0) + COALESCE((SELECT SUM(purchase_price) FROM lottery_tickets WHERE draw_id = $2), 0) * 0.7 FROM lottery_draws WHERE id = $2), updated_at = NOW() WHERE id = 1`, [ticket_numbers.length, round_id]); await client.query('COMMIT');
     console.log(`[Verifier] Successfully committed tickets for txHash: ${txHash}`);
 
     return NextResponse.json({ success: true, message: 'Tickets successfully verified and registered.' });
