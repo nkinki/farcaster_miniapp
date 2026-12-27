@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     // Fallback to mock data for local development
     if (process.env.NODE_ENV === 'development') {
       console.log('Using mock taken numbers for local development');
-      const mockTakenNumbers = [1, 7, 13, 24, 28, 29, 38, 44, 45, 66, 72, 84, 86, 88, 99]; // Mock taken numbers
+      const mockTakenNumbers: number[] = [];
 
       return NextResponse.json({
         success: true,
