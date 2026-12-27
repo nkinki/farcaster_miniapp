@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 
-export const revalidate = 300; // Cache for 5 minutes
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
@@ -10,7 +10,7 @@ export async function GET() {
     try {
       // Get current active round
       const result = await client.query(`
-        SELECT * FROM lottery_draws 
+        SELECT *, COALESCE((SELECT SUM(purchase_price) FROM lottery_tickets WHERE draw_id = lottery_draws.id), 0) AS ticket_sales, COALESCE((SELECT COUNT(*) FROM lottery_tickets WHERE draw_id = lottery_draws.id), 0) AS ticket_count FROM lottery_draws 
         WHERE status = 'active' 
         ORDER BY draw_number DESC 
         LIMIT 1
@@ -76,11 +76,11 @@ export async function GET() {
           start_date: result.rows[0].start_time,
           end_date: result.rows[0].end_time,
           draw_date: result.rows[0].end_time,
-          prize_pool: result.rows[0].jackpot,
+          prize_pool: (parseFloat(result.rows[0].jackpot) || 0) + (parseFloat(result.rows[0].ticket_sales) || 0) * 0.7,
           status: result.rows[0].status,
           winner_fid: null,
           winner_number: result.rows[0].winning_number,
-          total_tickets_sold: result.rows[0].total_tickets
+          total_tickets_sold: parseInt(result.rows[0].ticket_count) || result.rows[0].total_tickets || 0
         }
       });
     } finally {
